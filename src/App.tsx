@@ -62,6 +62,7 @@ function Dashboard({ currentUser }: { currentUser: User }) {
   // Modais
   const [isTaskModalOpen, setIsTaskModalOpen] = useState(false);
   const [taskToEdit, setTaskToEdit] = useState<Task | null>(null);
+  const [defaultTaskDate, setDefaultTaskDate] = useState<string | undefined>(undefined);
 
   const [isHabitModalOpen, setIsHabitModalOpen] = useState(false);
   const [habitToEdit, setHabitToEdit] = useState<Habit | null>(null);
@@ -126,12 +127,14 @@ function Dashboard({ currentUser }: { currentUser: User }) {
   };
 
   // Handlers para abrir modais de criação/edição
-  const handleOpenNewTask = () => {
+  const handleOpenNewTask = (defaultDate?: string) => {
     setTaskToEdit(null);
+    setDefaultTaskDate(typeof defaultDate === 'string' ? defaultDate : undefined);
     setIsTaskModalOpen(true);
   };
 
   const handleEditTask = (task: Task) => {
+    setDefaultTaskDate(undefined);
     setTaskToEdit(task);
     setIsTaskModalOpen(true);
   };
@@ -239,7 +242,7 @@ function Dashboard({ currentUser }: { currentUser: User }) {
             habitRecords={habitRecords}
             onToggleHabitDay={handleToggleHabitDay}
             onNavigate={setCurrentPage}
-            onOpenNewTask={handleOpenNewTask}
+            onOpenNewTask={() => handleOpenNewTask()}
             onOpenNewHabit={handleOpenNewHabit}
             onOpenNewSleep={handleOpenNewSleep}
             onOpenNewNote={handleOpenNewNote}
@@ -302,6 +305,7 @@ function Dashboard({ currentUser }: { currentUser: User }) {
         onClose={() => setIsTaskModalOpen(false)}
         onSave={handleSaveTask}
         taskToEdit={taskToEdit}
+        defaultDueDate={defaultTaskDate}
         userId={currentUser.id}
       />
 

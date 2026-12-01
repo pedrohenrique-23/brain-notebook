@@ -7,6 +7,7 @@ interface TaskModalProps {
   onClose: () => void;
   onSave: (taskData: Omit<Task, 'id' | 'created_at' | 'updated_at'> & { id?: string }) => void | Promise<void>;
   taskToEdit?: Task | null;
+  defaultDueDate?: string;
   userId: string;
 }
 
@@ -15,15 +16,37 @@ export const TaskModal: React.FC<TaskModalProps> = ({
   onClose,
   onSave,
   taskToEdit,
+  defaultDueDate,
   userId,
 }) => {
   if (!isOpen) return null;
 
+  return (
+    <TaskModalForm
+      key={taskToEdit?.id || defaultDueDate || 'new-task'}
+      onClose={onClose}
+      onSave={onSave}
+      taskToEdit={taskToEdit}
+      defaultDueDate={defaultDueDate}
+      userId={userId}
+    />
+  );
+};
+
+const TaskModalForm: React.FC<Omit<TaskModalProps, 'isOpen'>> = ({
+  onClose,
+  onSave,
+  taskToEdit,
+  defaultDueDate,
+  userId,
+}) => {
   const [title, setTitle] = useState(taskToEdit?.title || '');
   const [description, setDescription] = useState(taskToEdit?.description || '');
   const [status, setStatus] = useState<TaskStatus>(taskToEdit?.status || 'pending');
   const [priority, setPriority] = useState<TaskPriority>(taskToEdit?.priority || 'medium');
-  const [dueDate, setDueDate] = useState(taskToEdit?.due_date || new Date().toISOString().split('T')[0]);
+  const [dueDate, setDueDate] = useState(
+    taskToEdit?.due_date || defaultDueDate || new Date().toISOString().split('T')[0]
+  );
   const [category, setCategory] = useState<TaskCategory>(taskToEdit?.category || 'Pessoal');
   const [recurrence, setRecurrence] = useState<'none' | 'daily' | 'weekly' | 'monthly'>(taskToEdit?.recurrence || 'none');
   const [isSaving, setIsSaving] = useState(false);
